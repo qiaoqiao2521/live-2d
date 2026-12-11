@@ -73,6 +73,12 @@ export const App: React.FC = () => {
             );
           })}
         </nav>
+        <a
+          href="./blender/"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#d9a67955] bg-[#231d1a] px-3 py-1.5 text-xs text-[#f8ddc1] hover:border-[#d9a679] focus-visible:outline focus-visible:outline-[#d9a679]"
+        >
+          导入 Blender 角色
+        </a>
       </header>
 
       <main className="flex-1 flex flex-col min-h-0 lg:overflow-hidden">

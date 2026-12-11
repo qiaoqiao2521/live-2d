@@ -15,3 +15,11 @@ node_modules/
 *.psd
 .DS_Store
 .env
+
+# Local Blender bridge assets (never publish)
+*.blend
+*.glb
+*.gltf
+*.webm
+*.zip
+*.local

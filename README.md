@@ -70,3 +70,15 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - 本项目源码以 **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)** 开源发布：允许个人与商业使用，但任何修改后的分发或通过网络向第三方提供服务（包括 SaaS / 在线生成平台）均须按 AGPL-3.0 开源对应完整源代码并保留版权声明。
 - 如需在闭源商业软件、私有云服务或商业定制交付中免除 AGPL-3.0 开源义务，请联系版权方获取单独的商业授权许可。
 - **生成产物与第三方字体边界**：用户使用本工具处理自有原画生成的图像、视频与工程文件，其美术版权归属原作者；若离线流麻卡 HTML 启用了系统字体子集内嵌（如 Noto 字体），所嵌字体子集遵循对应字体原始许可（如 SIL OFL 1.1）。
+
+
+## 导入 Blender 角色
+
+在工作台点 **导入 Blender 角色**，也可打开同站点的 `/blender/`。该页是 Vite 原生入口，
+使用相同的 `npm run dev` / `npm run build`，不需要额外服务或上传素材。
+
+- **互动角色 ZIP**：直接拖入含 `reference.glb`、可选 `reference.runtime.json` 和配套 PNG/WAV
+  的导出包，或多选这些文件；GLB/glTF 中使用外部贴图时，同批选择本机依赖。
+- **分层美术**：打开 PSD 或含 `art/manifest.json` 的注册 PNG ZIP。
+- **成片回放**：直接打开原 MP4/WebM。Blender 合成器光效、复杂约束与原工程不作为可编辑网页模型。
+- 不直接读 `.blend` 或 Cubism `.moc3`。真实角色素材、测试截图和原片不会随仓库发布。

@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #0d0e13;
+  --panel: #151720;
+  --panel-2: #1c1f2b;
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #ece8df;
+  --muted: #9aa0b2;
+  --accent: #d9a679;
+  --accent-soft: rgba(217, 166, 121, 0.16);
+  --ruby: #94354b;
+  --ok: #59c99b;
+  --warn: #f0a85b;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  --sans: "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --serif: "Noto Serif SC", Georgia, "Times New Roman", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100svh;
+  background: radial-gradient(circle at 35% 18%, #1b1f2e 0%, #10121a 48%, #090a0f 100%);
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tech {
+  font-family: var(--mono);
+}
+
+.font-display-serif {
+  font-family: var(--serif);
+}
+
+/* Custom studio range inputs */
+input[type="range"].studio-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* 3D Flow Card perspective layers (preserved from card.template.html) */
+.flow-scene {
+  perspective: 1040px;
+}
+
+.flow-mount {
+  transform-style: preserve-3d;
+  will-change: transform;
+  touch-action: none;
+}
+
+.flow-pin {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.flow-face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.flow-face-front {
+  transform: rotateY(0deg);
+}
+
+.flow-face-back {
+  transform: rotateY(180deg);
+}
+
+.flow-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 4.2% / 3%;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.flow-extrusion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 4.2% / 3%;
+  backface-visibility: visible;
+  pointer-events: none;
+}

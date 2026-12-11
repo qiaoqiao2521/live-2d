@@ -1,7 +1,46 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; connect-src 'self' blob: data:; font-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'"><title>影偶 · 本地审片台</title><link rel="stylesheet" href="./style.css"><link rel="icon" type="image/svg+xml" href="%BASE_URL%studio-icon.svg" />
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; connect-src 'self' blob: data:; font-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
+  <title>影偶 · 本地审片台</title>
+  <link rel="stylesheet" href="./style.css"><link rel="icon" type="image/svg+xml" href="%BASE_URL%studio-icon.svg">
 </head>
-<body><header><div class="brand"><i></i> 影偶 <em>/</em> 本地审片台</div><a class="tag" style="color:inherit" href="../?tab=live2d">返回工作台 ↗</a></header>
-<main><div class="studio"><div class="head"><div><small>角色资产　·　本地解码</small><h1 id="title">等待素材</h1></div><span id="mode"></span></div><div id="stage" class="stage"><div id="empty"><span>＋</span><b>把角色文件拖到这里</b><p>拖入互动角色 ZIP，或选取 GLB 与配套文件。也支持注册图层 ZIP、PSD 和 MP4／WebM 成片。</p><button id="pick">选择本机文件</button></div></div><div class="transport"><button id="play" disabled>播放</button><input aria-label="时间轴" type="range" id="time" min="0" max="1" step="0.001" disabled value="0"><output id="clock">00:00.00</output><select id="speed" aria-label="倍速"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div></div>
-<aside><h2>素材检查</h2><div class="tabs"><button id="browse">选文件</button><button id="browseDir">选文件夹</button></div><input id="files" type="file" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
-<div class="status" id="status" aria-live="polite">尚未载入</div><div id="panel"></div></aside></main><footer>本机文件不会上传。三维互动与已渲成片分开检查，不把播放视频当作可编辑模型。</footer><script type="module" src="./main.js"></script></body></html>
+<body>
+  <header><div class="brand"><i aria-hidden="true"></i> 影偶 <em>/</em> 本地审片台</div><a class="tag" href="../?tab=live2d">返回工作台 ↗</a></header>
+  <main>
+    <div class="studio">
+      <div class="head"><div><small>角色资产　·　本地解码</small><h1 id="title">等待素材</h1></div><span id="mode"></span></div>
+      <div id="stage" class="stage" aria-label="素材预览" role="region">
+        <div id="empty">
+          <span aria-hidden="true">＋</span><b>打开一个本机作品</b>
+          <p>可拖入文件，也可用按钮选择。每次读取一个作品，配套文件可一起选。</p>
+          <button id="pick" type="button" aria-describedby="formatHelp">选择本机文件</button>
+        </div>
+      </div>
+      <div class="transport" role="group" aria-label="播放控制">
+        <button id="play" type="button" disabled>播放</button>
+        <input aria-label="时间轴" type="range" id="time" min="0" max="1" step="0.001" disabled value="0">
+        <output id="clock" aria-hidden="true">00:00.00</output>
+        <select id="speed" aria-label="倍速" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </div>
+    </div>
+    <aside>
+      <h2>素材检查</h2>
+      <div class="tabs"><button id="browse" type="button" aria-describedby="formatHelp">选文件</button><button id="browseDir" type="button">选文件夹</button><button id="cancelLoad" type="button" hidden>取消读取</button></div>
+      <input id="files" type="file" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
+      <div class="status" id="status" role="status" aria-atomic="true">尚未载入</div>
+      <div id="panel"></div>
+      <details class="format-guide"><summary>三种格式能做什么</summary>
+        <dl id="formatHelp">
+          <dt>互动三维｜GLB / glTF</dt><dd>有动作才显示时间轴。源镜头、眼孔和对白可用完整的互动 ZIP；也可多选模型、镜头清单及其配套文件。</dd>
+          <dt>分层检查｜PSD / 注册 ZIP</dt><dd>查看原画图层及前后顺序。未打包时，选取含 manifest.json 与 PNG 的文件夹。</dd>
+          <dt>成片回放｜MP4 / WebM</dt><dd>查看已渲成片，不能调整口型、镜头或骨骼。</dd>
+        </dl>
+      </details>
+    </aside>
+  </main>
+  <footer>文件在此设备解码，不上传资产。Blender 原工程不会被修改。</footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

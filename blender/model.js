@@ -2,11 +2,31 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {requireGltfSafe} from './files.js';
-function jsonFrom(b){const d=new DataView(b);if(d.getUint32(0,true)===0x46546c67){if(d.getUint32(16,true)!==0x4e4f534a)throw Error('无效的 GLB JSON chunk');return JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,d.getUint32(12,true))));}return JSON.parse(new TextDecoder().decode(b));}
+function jsonFrom(bytes){
+ try{
+  const d=new DataView(bytes);
+  let text;
+  if(d.byteLength>=4&&d.getUint32(0,true)===0x46546c67){
+   if(d.byteLength<20||d.getUint32(4,true)!==2||d.getUint32(8,true)!==d.byteLength||d.getUint32(16,true)!==0x4e4f534a)throw Error();
+   text=new TextDecoder().decode(new Uint8Array(bytes,20,d.getUint32(12,true)));
+  }else text=new TextDecoder().decode(bytes);
+  const json=JSON.parse(text);
+  if(json?.asset?.version!=='2.0')throw Error();
+  return json;
+ }catch{throw Error('无法识别模型。请选择完整的 glTF 2.0／GLB 文件，不要只改文件扩展名。');}
+}
 export class ModelView {
- static async create(stage,assets,file,sidecar){let buf=await file.arrayBuffer(),json=jsonFrom(buf);requireGltfSafe(json,assets);
-  let m=new T.LoadingManager();m.setURLModifier(url=>{if(/^(?:data:|blob:)/.test(url))return url;return assets.url(assets.find(url));});
-  let gltf=await new GLTFLoader(m).parseAsync(buf,'');let model=new ModelView(stage,assets,gltf,sidecar,file);try{await model.sidecarSetup();model.resize();model.pose(0);return model;}catch(e){model.dispose();throw e;}}
+ static async create(stage,assets,file,sidecar,sidecarFile){let buf=await file.arrayBuffer(),json=jsonFrom(buf);requireGltfSafe(json,assets,file);
+  let m=new T.LoadingManager();m.setURLModifier(url=>{if(/^(?:data:|blob:)/.test(url))return url;return assets.url(assets.find(url,file));});
+  let gltf;
+  try{gltf=await new GLTFLoader(m).parseAsync(buf,'');}
+  catch(error){throw Error('模型无法解码：'+(error.message||String(error))+'。如使用压缩网格／贴图，可从 Blender 另导未压缩版本。');}
+  if(!gltf.scene)throw Error('此 GLB 没有可显示的场景。');
+  let model;
+  try{model=new ModelView(stage,assets,gltf,sidecar,file);}
+  catch(error){gltf.scene.traverse(o=>{o.geometry?.dispose();for(const mat of [o.material].flat())if(mat){Object.values(mat).filter(x=>x?.isTexture).forEach(x=>x.dispose());mat.dispose();}});throw Error('无法开启 WebGL 预览，请检查浏览器硬件加速。注册图层和视频不需要 WebGL。');}
+  model.sidecarFile=sidecarFile;
+  try{await model.sidecarSetup();model.resize();model.pose(0);return model;}catch(e){model.dispose();throw e;}}
  constructor(stage,assets,gltf,sidecar,file){this.stage=stage;this.assets=assets;this.src=gltf;this.meta=sidecar||{};this.extraTextures=[];this.label=file.name;this.scene=new T.Scene();this.scene.add(gltf.scene);this.r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});this.r.outputColorSpace=T.SRGBColorSpace;this.r.toneMapping=T.NoToneMapping;this.r.setPixelRatio(Math.min(devicePixelRatio,2));this.r.domElement.className='glview';stage.append(this.r.domElement);this.scene.add(new T.HemisphereLight(0xfff5e9,0x626878,2),new T.AmbientLight(0xffffff,.55));this.r.setClearColor(0x000000,0);
   this.camList=[];this.meshes=[];this.morphs=[];this.irisUniforms=[];this.byLayer=new Map();this.manual=new Map();
   gltf.scene.traverse(o=>{if(o.isCamera)this.camList.push(o);if(!o.isMesh)return;this.meshes.push(o);
@@ -29,10 +49,11 @@ export class ModelView {
   for(const [m,v] of this.manual){let id=m.o.userData.source_layer;if(this.meta.layers&&id?.startsWith('mouth_')){for(const [layer,l] of Object.entries(this.meta.layers))if(layer.startsWith('mouth_')){let o=this.lookup(layer,l.node);if(o){o.visible=layer===id;let gate=o.morphTargetDictionary?.__bridge_hidden__;if(gate!=null)o.morphTargetInfluences[gate]=layer===id?0:1;}}}m.o.morphTargetInfluences[m.index]=v;}}
  lookup(id,n){return this.byLayer.get(id)||this.src.scene.getObjectByName(n||id)||this.meshes.find(o=>o.name===id||o.name===n);}
  async sidecarSetup(){if(!Object.keys(this.meta).length)return;
+  if(!this.clips.some(clip=>this.meta.takes[clip.name]))throw Error('镜头清单与所选 GLB 的动作名称不匹配。请选同一版配套文件。');
   for(let [id,l] of Object.entries(this.meta.layers||{})){let o=this.lookup(id,l.node);if(o){this.byLayer.set(id,o);if(Number.isFinite(l.z))o.renderOrder=Math.round((l.z+1)*1e6);}}
-  if(this.meta.backdropImage){const f=this.assets.find(this.meta.backdropImage),tex=await new T.TextureLoader().loadAsync(this.assets.url(f));tex.colorSpace=T.SRGBColorSpace;this.extraTextures.push(tex);this.backdrop=tex;this.scene.background=tex;for(let o of this.meshes)if(/backdrop/i.test(o.name)||o.userData.role==='backdrop')o.visible=false;}
-  for(const [id,ci] of Object.entries(this.meta.iris||{})){let mesh=this.lookup(id,this.meta.layers?.[id]?.node);if(!mesh)continue;if(Array.isArray(mesh.material)||!mesh.material.map||!mesh.geometry.attributes.uv1)throw Error(id+' 缺少 iris 纹理或固定遮罩 UV1');
-   let mask=await new T.TextureLoader().loadAsync(this.assets.url(this.assets.find(ci.apertureImage)));mask.flipY=false;mask.colorSpace=T.NoColorSpace;this.extraTextures.push(mask);
+  if(this.meta.backdropImage){const f=this.assets.find(this.meta.backdropImage,this.sidecarFile),tex=await new T.TextureLoader().loadAsync(this.assets.url(f));tex.colorSpace=T.SRGBColorSpace;this.extraTextures.push(tex);this.backdrop=tex;this.scene.background=tex;for(let o of this.meshes)if(/backdrop/i.test(o.name)||o.userData.role==='backdrop')o.visible=false;}
+  for(const [id,ci] of Object.entries(this.meta.iris||{})){let mesh=this.lookup(id,this.meta.layers?.[id]?.node);if(!mesh)throw Error('镜头清单与模型不匹配：找不到眼孔网格 '+id+'。');if(Array.isArray(mesh.material)||!mesh.material.map||!mesh.geometry.attributes.uv1)throw Error(id+' 缺少 iris 纹理或固定遮罩 UV1');
+   let mask=await new T.TextureLoader().loadAsync(this.assets.url(this.assets.find(ci.apertureImage,this.sidecarFile)));mask.flipY=false;mask.colorSpace=T.NoColorSpace;this.extraTextures.push(mask);
    const sz=[ci.bbox[2]-ci.bbox[0],ci.bbox[3]-ci.bbox[1]];const u={im:{value:mesh.material.map},mask:{value:mask},gaze:{value:new T.Vector2()},sz:{value:new T.Vector2(...sz)}};const mat=mesh.material;
    // Inject into built-in glTF material so the original bone skinning path remains intact.
    mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec2 vRegisteredMask;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvRegisteredMask=uv1;');s.fragmentShader='uniform sampler2D mask;uniform vec2 gaze;uniform vec2 sz;varying vec2 vRegisteredMask;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 ruv=vMapUv-gaze/sz;

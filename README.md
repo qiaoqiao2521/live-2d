@@ -82,3 +82,30 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - **分层美术**：打开 PSD 或含 `art/manifest.json` 的注册 PNG ZIP。
 - **成片回放**：直接打开原 MP4/WebM。Blender 合成器光效、复杂约束与原工程不作为可编辑网页模型。
 - 不直接读 `.blend` 或 Cubism `.moc3`。真实角色素材、测试截图和原片不会随仓库发布。
+
+导入新作品遇到损坏文件、缺失配套文件或放入多个入口时，保留正在看的作品，
+并给出需补齐的文件名。ZIP 单独选，每次只读一套作品。打开视频不会载入三维或 PSD 解码器。
+独立 GLB 不提供未导出到 glTF 的 Blender 驱动器和合成效果。
+
+### 浏览器导入回归
+
+使用同站生产构建（默认测试预览端口 4173），可生成纯合成测试对象，不依赖真实角色：
+
+```bash
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173
+# 另一终端；也可用 PLAYWRIGHT_CORE 指向已安装的 playwright-core/index.mjs
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node blender/blender-browser.test.js
+```
+
+- 可设置 `BLENDER_TEST_URL`、`CHROME_BIN` 或 `BLENDER_TEST_SCREENSHOTS`。
+- 可选 `BLENDER_TEST_MODEL_ZIP`、`BLENDER_TEST_PSD`、`BLENDER_TEST_VIDEO` 指向仓库之外的真实样本；
+  测试只读取本机媒体，不提交真实素材或检查截图。
+
+分层包也可以在 `art/manifest.json` 增加 `"preview":{"file":"art/preview.mp4","loop":true}`，
+同时打包这段自己的动画。默认打开原动画回放，按播放才启动；切到「拆层查看（首帧）」是静态素材检查，
+切回时恢复时码，不表示视频可重新绑定。纯合成回归需要本机 FFmpeg 生成短 WebM，不把示例二进制放进仓库。
+可另用 `BLENDER_TEST_DUAL_ZIP` 指向有六层图层和原动画的本机包。
